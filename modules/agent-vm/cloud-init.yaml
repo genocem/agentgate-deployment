@@ -1,0 +1,22 @@
+#cloud-config
+package_update: true
+package_upgrade: false
+
+packages:
+  - python3
+  - python3-venv
+  - python3-pip
+  - curl
+  - ca-certificates
+
+runcmd:
+  - mkdir -p /opt/agentgate/app /opt/agentgate/sandbox /opt/agentgate/venv
+  - chown -R 1000:1000 /opt/agentgate || true
+  - curl -fsSL https://ollama.com/install.sh | sh
+  - systemctl enable --now ollama
+  # Pull the model in the background so boot doesn't block on a ~2GB download.
+  # HOME must be set: `ollama pull` panics with "$HOME is not defined" under
+  # cloud-init's runcmd (no HOME in the subshell). nohup + </dev/null detach it.
+  - 'HOME=/root nohup ollama pull ${ollama_model} > /var/log/ollama-pull.log 2>&1 </dev/null &'
+  - python3 -m venv /opt/agentgate/venv
+  - /opt/agentgate/venv/bin/pip install --upgrade pip
