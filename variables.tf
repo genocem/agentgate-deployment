@@ -50,6 +50,12 @@ variable "app_service_sku" {
   description = "Linux App Service plan SKU."
 }
 
+variable "frontend_image_tag" {
+  type        = string
+  default     = "latest"
+  description = "Tag for the frontend dashboard image pushed to ACR."
+}
+
 # --- agent VM ---
 variable "agent_vm_size" {
   type    = string

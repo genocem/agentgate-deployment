@@ -3,12 +3,12 @@ environment = "dev"
 prefix      = "agentgate"
 
 # App secrets (not Azure/ARM creds). Override; never commit a real tfvars.
-admin_password    = "change-this-admin-password"
-approver_password = "change-this-approver-password"
+admin_password    = "4m0@b1^r03Qf8^"
+approver_password = "K3bxWLld&hf!v3"
 
 # agent_vm_ssh_public_key accepts KEY CONTENT, not a path; empty => generate_ssh_key
 agent_vm_ssh_public_key = ""
-allow_ssh_cidrs         = ["197.26.155.146/32"]    # your IP, not 0.0.0.0/0
+allow_ssh_cidrs         = ["41.229.70.4/32"]    # your IP, not 0.0.0.0/0
 
 # CPU default; GPU needs quota approval.
 use_gpu = false

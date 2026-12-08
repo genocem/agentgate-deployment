@@ -24,8 +24,8 @@ Well-structured Terraform for a **testing** deployment of both projects:
 deployment/terraform/
 ├── versions.tf provider.tf backend.tf main.tf variables.tf outputs.tf locals.tf
 ├── terraform.tfvars.example
-├── modules/{registry,auth-server,network,agent-vm}
-└── scripts/{build-image.sh,bootstrap-agent.sh,register-agent.sh}
+├── modules/{registry,auth-server,frontend,network,agent-vm}
+└── scripts/{build-image.sh,build-frontend-image.sh,bootstrap-agent.sh,register-agent.sh}
 ```
 
 ## Run
@@ -39,20 +39,29 @@ terraform apply
 # 1) Build & push the server image from the existing Dockerfile
 ./scripts/build-image.sh
 
-# 2) Register an agent (admin form login + CSRF)
+# 2) Build & push the dashboard image (nginx SPA + same-origin API proxy)
+./scripts/build-frontend-image.sh
+
+# 3) Register an agent (admin form login + CSRF)
 ./scripts/register-agent.sh \
   --base-url "$(terraform output -raw auth_server_url)" \
   --username admin --name file-agent \
   --scopes tools.read,tools.invoke
 
-# 3) Bootstrap the agent VM (upload code, write .env, install deps)
+# 4) Bootstrap the agent VM (upload code, write .env, install deps)
 ./scripts/bootstrap-agent.sh \
   --auth-server-url "$(terraform output -raw auth_server_url)" \
   --client-id <clientId> --client-secret <clientSecret> --agent-id <agentId> \
   --ssh-key ~/.ssh/agentgate_ed25519
 ```
 
-See the generated `outputs` for `auth_server_url`, `acr_*`, `agent_vm_*`, `agentgate_env_hint`.
+See the generated `outputs` for `auth_server_url`, `frontend_url`, `acr_*`, `agent_vm_*`, `agentgate_env_hint`.
+
+The **browser-facing link is `terraform output -raw frontend_url`** (e.g.
+`https://agentgate-frontend-dev.azurewebsites.net`). Its nginx reverse-proxies
+`/login`, `/logout`, `/api`, `/oauth2` and `/.well-known` to the auth server, so
+the dashboard and the API share one origin (cookies and CSRF work unchanged).
+The frontend reuses the auth server's App Service plan (no extra plan cost).
 
 ## Approvals (bash helper)
 

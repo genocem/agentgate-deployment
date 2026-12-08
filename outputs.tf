@@ -6,6 +6,11 @@ output "auth_server_url" {
   value = module.auth_server.default_hostname
 }
 
+# Browser-facing dashboard (same-origin proxy to the auth server).
+output "frontend_url" {
+  value = module.frontend.default_hostname
+}
+
 output "acr_name" {
   value = module.registry.name
 }

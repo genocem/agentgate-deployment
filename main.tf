@@ -31,6 +31,23 @@ module "auth_server" {
   approver_password = var.approver_password
 }
 
+module "frontend" {
+  source = "./modules/frontend"
+
+  name                = local.frontend_app_service_name
+  resource_group_name = azurerm_resource_group.this.name
+  location            = azurerm_resource_group.this.location
+  service_plan_id     = module.auth_server.service_plan_id
+
+  acr_login_server   = module.registry.login_server
+  acr_admin_username = module.registry.admin_username
+  acr_admin_password = module.registry.admin_password
+  docker_image_name  = "${local.frontend_docker_image}:${local.frontend_image_tag}"
+
+  # The dashboard proxies auth/API calls here; it is the browser-facing origin.
+  auth_server_url = module.auth_server.default_hostname
+}
+
 module "network" {
   source = "./modules/network"
 

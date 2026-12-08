@@ -11,6 +11,8 @@ locals {
   app_service_name = "${var.prefix}-auth-${var.environment}"
   app_service_plan = "${var.prefix}-auth-${var.environment}-plan"
 
+  frontend_app_service_name = "${var.prefix}-frontend-${var.environment}"
+
   vnet_name   = "vnet-${var.prefix}-${var.environment}"
   subnet_name = "snet-agent"
   nsg_name    = "nsg-${var.prefix}-${var.environment}-agent"
@@ -21,6 +23,9 @@ locals {
   vm_size          = var.use_gpu ? var.gpu_vm_size : var.agent_vm_size
   docker_image     = "${var.prefix}-auth-server"
   server_image_tag = var.server_image_tag
+
+  frontend_docker_image = "${var.prefix}-frontend"
+  frontend_image_tag    = var.frontend_image_tag
 }
 
 # Resolve SSH public key for the agent VM.
