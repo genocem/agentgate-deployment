@@ -9,11 +9,18 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TF_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 REPO_ROOT="$(cd "$TF_DIR/../.." && pwd)"
 
+# The dashboard repo is checked out as `frontend_ai_approval`; accept `frontend`
+# too for older layouts.
+FRONTEND_DIR="${FRONTEND_DIR:-$REPO_ROOT/frontend_ai_approval}"
+if [ ! -d "$FRONTEND_DIR" ] && [ -d "$REPO_ROOT/frontend" ]; then
+    FRONTEND_DIR="$REPO_ROOT/frontend"
+fi
+
 ACR_NAME="${ACR_NAME:-$(terraform -chdir="$TF_DIR" output -raw acr_name)}"
 IMAGE="${IMAGE:-agentgate-frontend}"
 TAG="${TAG:-latest}"
-DOCKERFILE="${DOCKERFILE:-$REPO_ROOT/frontend/Dockerfile}"
-CONTEXT="${CONTEXT:-$REPO_ROOT/frontend}"
+DOCKERFILE="${DOCKERFILE:-$FRONTEND_DIR/Dockerfile}"
+CONTEXT="${CONTEXT:-$FRONTEND_DIR}"
 
 command -v az >/dev/null 2>&1 || { echo "az CLI is required" >&2; exit 1; }
 

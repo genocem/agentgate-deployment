@@ -9,11 +9,13 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TF_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 REPO_ROOT="$(cd "$TF_DIR/../.." && pwd)"
 
+BACKEND_DIR="${BACKEND_DIR:-$REPO_ROOT/agentgate-auth-server}"
+
 ACR_NAME="${ACR_NAME:-$(terraform -chdir="$TF_DIR" output -raw acr_name)}"
 IMAGE="${IMAGE:-agentgate-auth-server}"
 TAG="${TAG:-latest}"
-DOCKERFILE="${DOCKERFILE:-$REPO_ROOT/agentgate-auth-server/Dockerfile}"
-CONTEXT="${CONTEXT:-$REPO_ROOT/agentgate-auth-server}"
+DOCKERFILE="${DOCKERFILE:-$BACKEND_DIR/Dockerfile}"
+CONTEXT="${CONTEXT:-$BACKEND_DIR}"
 
 command -v az >/dev/null 2>&1 || { echo "az CLI is required" >&2; exit 1; }
 
