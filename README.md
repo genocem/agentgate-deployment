@@ -57,6 +57,10 @@ terraform apply
 
 See the generated `outputs` for `auth_server_url`, `frontend_url`, `acr_*`, `agent_vm_*`, `agentgate_env_hint`.
 
+Both image scripts use ACR (`az acr build`) and expect sibling checkouts named
+`agentgate-auth-server` and `frontend_ai_approval` (the old `frontend` name still
+works). Override with `BACKEND_DIR`/`FRONTEND_DIR` if needed.
+
 The **browser-facing link is `terraform output -raw frontend_url`** (e.g.
 `https://agentgate-frontend-dev.azurewebsites.net`). Its nginx reverse-proxies
 `/login`, `/logout`, `/api`, `/oauth2` and `/.well-known` to the auth server, so
